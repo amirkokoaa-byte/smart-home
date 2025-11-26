@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Home - Amir & Ranosh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --accent: #ff007f;
+            --text: #ffffff;
+            --gradient: linear-gradient(135deg, #1A2980 0%, #26D0CE 100%);
+            --gold: #FFD700;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; outline: none; }
+        
+        body {
+            background: var(--gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* --- Glass Styles --- */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: right;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .glass-btn:hover { background: rgba(255, 255, 255, 0.3); transform: translateX(-5px); }
+        
+        .glass-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        /* --- Layout --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; margin-bottom: 20px; padding: 20px; }
+        
+        /* Login */
+        .role-selection { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 50px; }
+        .role-card { padding: 40px; text-align: center; width: 220px; cursor: pointer; transition: 0.3s; }
+        .role-card:hover { transform: scale(1.05); background: rgba(255,255,255,0.2); }
+        .role-icon { font-size: 3rem; margin-bottom: 15px; }
+
+        /* Dashboard */
+        .dashboard-grid { display: none; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 850px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+        .sidebar { padding: 20px; min-height: 400px; }
+        .section-title { margin-bottom: 15px; font-size: 0.9rem; opacity: 0.7; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        
+        /* Status Widget */
+        .status-widget { margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; }
+        .partner-status { font-size: 0.9rem; margin-bottom: 10px; color: #ffd700; }
+        .status-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .status-btn { font-size: 0.8rem; padding: 5px; background: rgba(255,255,255,0.1); border: none; color: white; border-radius: 5px; cursor: pointer; }
+        .status-btn.active { background: var(--accent); }
+
+        /* Content */
+        .content-area { padding: 20px; min-height: 400px; }
+        .section-view { display: none; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Gamification */
+        .score-board { display: flex; justify-content: space-around; margin-bottom: 20px; }
+        .score-card { text-align: center; padding: 15px; background: rgba(255,215,0, 0.1); border-radius: 10px; border: 1px solid rgba(255,215,0,0.3); width: 45%; }
+        .score-num { font-size: 1.8rem; font-weight: bold; color: var(--gold); }
+        .reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .reward-card { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center; cursor: pointer; transition: 0.3s; position: relative; overflow: hidden; }
+        .reward-card:hover { background: rgba(255,255,255,0.15); transform: translateY(-5px); }
+        .reward-cost { position: absolute; top: 0; left: 0; background: var(--accent); padding: 2px 8px; font-size: 0.8rem; border-bottom-right-radius: 10px; }
+        .reward-icon { font-size: 2rem; margin: 10px 0; display: block; }
+
+        /* Lists */
+        .item-row { display: flex; gap: 10px; align-items: center; padding: 8px; background: rgba(0,0,0,0.1); border-radius: 8px; margin-bottom: 8px; }
+        .category-header { cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); margin: 5px 0; border-radius: 8px; display: flex; justify-content: space-between; }
+        .badge { background: #ff4757; padding: 2px 6px; border-radius: 50%; font-size: 0.8rem; float: left; }
+        .approved { color: #2ecc71; font-weight: bold; }
+        .rejected { color: #e74c3c; text-decoration: line-through; }
+        .add-more-btn { background: rgba(46, 204, 113, 0.2); border: 1px dashed rgba(46, 204, 113, 0.5); text-align: center; justify-content: center; margin-top: 10px; }
+
+        /* Calculator Modal */
+        .calc-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .calculator { width: 300px; padding: 20px; }
+        .calc-screen { width: 100%; height: 50px; background: rgba(0,0,0,0.3); color: white; text-align: left; font-size: 1.5rem; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: none; }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .calc-btn { padding: 15px; font-size: 1.2rem; border: none; border-radius: 8px; background: rgba(255,255,255,0.1); color: white; cursor: pointer; }
+        .calc-btn.equal { background: var(--accent); grid-column: span 2; }
+        .calc-btn.clear { background: #e74c3c; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header glass">
+            <h1>Happy Home <i class="fa-solid fa-heart-pulse" style="color: var(--accent);"></i></h1>
+            <div id="clock" style="opacity: 0.8;"></div>
+            <div id="connection-status" style="font-size:0.7rem; color:#f1c40f; margin-top:5px;">جاري الاتصال بالسحابة...</div>
+        </header>
+
+        <!-- Login -->
+        <div id="login-screen" class="role-selection">
+            <div class="glass role-card" onclick="appLogin('husband')">
+                <div class="role-icon"><i class="fa-solid fa-user-tie"></i></div>
+                <h2>الزوج</h2>
+                <p>المدير المالي</p>
+            </div>
+            <div class="glass role-card" onclick="appLogin('wife')">
+                <div class="role-icon"><i class="fa-solid fa-person-dress"></i></div>
+                <h2>الزوجة</h2>
+                <p>أم العيال</p>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard-grid">
+            <aside class="sidebar glass">
+                <h3 id="welcome-msg" style="margin-bottom:15px; text-align:center;">مرحباً</h3>
+                
+                <!-- Status Widget -->
+                <div class="status-widget">
+                    <div class="partner-status"><i class="fa-solid fa-eye"></i> الطرف الآخر: <span id="partner-status-text">...</span></div>
+                    <div style="font-size: 0.8rem; margin-bottom: 5px;">حالتي الآن:</div>
+                    <div class="status-options" id="my-status-options"></div>
+                </div>
+
+                <div class="section-title">القائمة الرئيسية</div>
+                <div id="wife-menu" style="display: none;">
+                    <button class="glass-btn" onclick="showSection('groceries')"><i class="fa-solid fa-carrot"></i> طلبات البيت</button>
+                </div>
+                <button class="glass-btn" onclick="showSection('gamification')"><i class="fa-solid fa-trophy" style="color: var(--gold);"></i> بنك السعادة</button>
+                <button class="glass-btn" onclick="showSection('track')"><i class="fa-solid fa-list-check"></i> متابعة الطلبات <span id="badge-count" class="badge">0</span></button>
+                <button class="glass-btn" onclick="showSection('expenses')"><i class="fa-solid fa-wallet"></i> المصاريف</button>
+                <button class="glass-btn" onclick="showSection('notes')"><i class="fa-solid fa-note-sticky"></i> ملاحظات</button>
+                <button class="glass-btn" onclick="showSection('settings')"><i class="fa-solid fa-gear"></i> الإعدادات</button>
+
+                <div class="section-title">أدوات سريعة</div>
+                <button class="glass-btn" onclick="openWhatsApp()"><i class="fa-brands fa-whatsapp" style="color: #25D366;"></i> واتساب</button>
+                <button class="glass-btn" onclick="makeCall()"><i class="fa-solid fa-phone" style="color: #3498db;"></i> اتصال</button>
+                <button class="glass-btn" onclick="toggleCalculator()"><i class="fa-solid fa-calculator" style="color: #f1c40f;"></i> آلة حاسبة</button>
+                <button class="glass-btn" style="background: rgba(231, 76, 60, 0.2);" onclick="appLogout()"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+            </aside>
+
+            <main class="content-area glass">
+                <div id="placeholder-view" class="section-view" style="display: block; text-align: center; padding-top: 50px;">
+                    <i class="fa-solid fa-house-chimney" style="font-size: 5rem; opacity: 0.3;"></i>
+                    <h2 style="margin-top: 20px;">جاري تحميل البيانات...</h2>
+                </div>
+
+                <!-- 1. Gamification -->
+                <div id="gamification-view" class="section-view">
+                    <h2><i class="fa-solid fa-trophy"></i> بنك السعادة</h2>
+                    <br>
+                    <div class="score-board">
+                        <div class="score-card"><div>رصيد أمير</div><div class="score-num" id="score-husband">0</div></div>
+                        <div class="score-card"><div>رصيد رنوش</div><div class="score-num" id="score-wife">0</div></div>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                        <h4>تحويل حب ❤️</h4>
+                        <div style="display: flex; gap: 10px; margin-top:10px;">
+                            <button class="glass-btn" style="width: auto; flex:1;" onclick="giftPoints(10)">+10 نقطة</button>
+                            <button class="glass-btn" style="width: auto; flex:1;" onclick="giftPoints(50)">+50 نقطة</button>
+                        </div>
+                    </div>
+                    <h3>متجر المكافآت</h3>
+                    <div class="reward-grid">
+                        <div class="reward-card" onclick="redeemReward('مساج للظهر', 30)"><div class="reward-cost">30 نقطة</div><i class="fa-solid fa-hands-bubbles reward-icon"></i><h4>مساج</h4></div>
+                        <div class="reward-card" onclick="redeemReward('عزومة عشاء', 100)"><div class="reward-cost">100 نقطة</div><i class="fa-solid fa-utensils reward-icon"></i><h4>عشاء</h4></div>
+                        <div class="reward-card" onclick="redeemReward('إعفاء مهمة', 50)"><div class="reward-cost">50 نقطة</div><i class="fa-solid fa-bed reward-icon"></i><h4>إعفاء</h4></div>
+                        <div class="reward-card" onclick="redeemReward('سينما', 80)"><div class="reward-cost">80 نقطة</div><i class="fa-solid fa-film reward-icon"></i><h4>سينما</h4></div>
+                        <div class="reward-card" onclick="redeemReward('طلب خاص', 150)"><div class="reward-cost">150 نقطة</div><i class="fa-solid fa-wand-magic-sparkles reward-icon"></i><h4>طلب خاص</h4></div>
+                    </div>
+                </div>
+
+                <!-- 2. Groceries -->
+                <div id="groceries-view" class="section-view">
+                    <h2><i class="fa-solid fa-cart-shopping"></i> إضافة طلبات</h2>
+                    <br>
+                    <div id="categories-container"></div>
+                    <button class="glass-btn" style="background: var(--accent); margin-top: 20px; justify-content: center;" onclick="submitRequests()">تأكيد وإرسال الطلبات 🚀</button>
+                </div>
+
+                <!-- 3. Tracking -->
+                <div id="track-view" class="section-view">
+                    <h2><i class="fa-solid fa-clipboard-list"></i> متابعة الطلبات</h2>
+                    <div id="requests-list" style="margin-top: 20px;"></div>
+                </div>
+
+                <!-- 4. Expenses -->
+                <div id="expenses-view" class="section-view">
+                    <h2><i class="fa-solid fa-coins"></i> المصاريف</h2>
+                    <div class="item-row"><span style="flex:1">كهرباء</span><input type="number" class="glass-input exp-in" placeholder="0"></div>
+                    <div class="item-row"><span style="flex:1">مياه</span><input type="number" class="glass-input exp-in" placeholder="0"></div>
+                    <div class="item-row"><span style="flex:1">غاز</span><input type="number" class="glass-input exp-in" placeholder="0"></div>
+                    <div class="item-row"><span style="flex:1">رفاهيات</span><input type="number" class="glass-input exp-in" placeholder="0"></div>
+                    <button class="glass-btn" onclick="calcExp()">حساب الإجمالي</button>
+                    <h1 id="total-exp" style="text-align: center; margin-top: 20px; color: #f1c40f;">0 EGP</h1>
+                </div>
+
+                <!-- 5. Notes -->
+                <div id="notes-view" class="section-view">
+                    <h2><i class="fa-solid fa-pen"></i> ملاحظات</h2>
+                    <textarea id="notes-area" class="glass-input" rows="10" placeholder="جاري تحميل الملاحظات..."></textarea>
+                    <button class="glass-btn" onclick="saveNotes()">حفظ الملاحظات أونلاين ☁️</button>
+                </div>
+
+                <!-- 6. Settings -->
+                <div id="settings-view" class="section-view">
+                    <h2><i class="fa-solid fa-sliders"></i> الإعدادات</h2>
+                    <div class="item-row"><span>رقم الزوج:</span><input type="text" id="set-husband-phone" class="glass-input"></div>
+                    <div class="item-row"><span>رقم الزوجة:</span><input type="text" id="set-wife-phone" class="glass-input"></div>
+                    <button class="glass-btn" onclick="saveSettings()">حفظ الأرقام</button>
+                    <div style="margin-top: 30px; text-align: center; font-size: 0.8rem; opacity: 0.6;">تطوير: Amir Lamay & Ranosh</div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Calculator Modal -->
+    <div id="calc-modal" class="calc-modal">
+        <div class="calculator glass">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span>الآلة الحاسبة</span><span onclick="toggleCalculator()" style="cursor: pointer; color: #e74c3c;"><i class="fa-solid fa-xmark"></i></span></div>
+            <input type="text" id="calc-display" class="calc-screen" readonly>
+            <div class="calc-keys">
+                <button class="calc-btn clear" onclick="calcClear()">C</button><button class="calc-btn" onclick="calcInput('/')">/</button><button class="calc-btn" onclick="calcInput('*')">×</button><button class="calc-btn" onclick="calcInput('7')">7</button>
+                <button class="calc-btn" onclick="calcInput('8')">8</button><button class="calc-btn" onclick="calcInput('9')">9</button><button class="calc-btn" onclick="calcInput('-')">-</button><button class="calc-btn" onclick="calcInput('4')">4</button>
+                <button class="calc-btn" onclick="calcInput('5')">5</button><button class="calc-btn" onclick="calcInput('6')">6</button><button class="calc-btn" onclick="calcInput('+')">+</button><button class="calc-btn" onclick="calcInput('1')">1</button>
+                <button class="calc-btn" onclick="calcInput('2')">2</button><button class="calc-btn" onclick="calcInput('3')">3</button><button class="calc-btn equal" onclick="calcResult()">=</button><button class="calc-btn" onclick="calcInput('0')">0</button><button class="calc-btn" onclick="calcInput('.')">.</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Script (Module) -->
+    <script type="module">
+        // Import Firebase Functions
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // ============================================
+        // 🔴 اعدادات مشروعك (تمت الاضافة بنجاح)
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAklmsuYWvws9GiMuKLRRG9NrW8wKgryeA",
+            authDomain: "happyhome-bc5e7.firebaseapp.com",
+            databaseURL: "https://happyhome-bc5e7-default-rtdb.firebaseio.com",
+            projectId: "happyhome-bc5e7",
+            storageBucket: "happyhome-bc5e7.firebasestorage.app",
+            messagingSenderId: "1057692254640",
+            appId: "1:1057692254640:web:529edffc6161fee4025675",
+            measurementId: "G-8SQ0EGSFN1"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getDatabase(app);
+        
+        // --- Global Variables attached to Window for HTML access ---
+        let currentUser = null;
+        let localData = {
+            phones: { husband: '201000000000', wife: '201000000000' },
+            scores: { husband: 100, wife: 100 },
+            status: { husband: 'متاح', wife: 'متاحة' },
+            requests: [],
+            notes: ""
+        };
+
+        // --- Database Listener (The Magic Real-time part) ---
+        const dbRef = ref(db, 'happyHome');
+        
+        onValue(dbRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                localData = data;
+                if(!localData.requests) localData.requests = []; // safety
+                if(!localData.scores) localData.scores = { husband: 100, wife: 100 };
+                if(!localData.status) localData.status = { husband: 'متاح', wife: 'متاحة' };
+                
+                // Refresh UI if logged in
+                if(currentUser) {
+                    refreshAllUI();
+                }
+                document.getElementById('connection-status').innerText = "🟢 متصل أونلاين";
+                document.getElementById('connection-status').style.color = "#2ecc71";
+            } else {
+                // First time ever: Upload default data
+                set(dbRef, localData);
+                document.getElementById('connection-status').innerText = "🔵 جاري تهيئة البيانات لأول مرة...";
+            }
+        });
+
+        // --- Functions Exposed to HTML ---
+        window.appLogin = function(role) {
+            currentUser = role;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            document.getElementById('welcome-msg').innerText = role === 'husband' ? 'أهلاً يا أمير (المدير)' : 'أهلاً يا أم العيال';
+            
+            document.getElementById('wife-menu').style.display = role === 'wife' ? 'block' : 'none';
+            if(role === 'wife') renderGroceryLists();
+            
+            refreshAllUI();
+            showSection('placeholder');
+            document.querySelector('#placeholder-view h2').innerText = "اختر من القائمة الجانبية";
+        };
+
+        window.appLogout = function() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            currentUser = null;
+        };
+
+        window.showSection = function(id) {
+            document.querySelectorAll('.section-view').forEach(el => el.style.display = 'none');
+            if(id === 'placeholder') { document.getElementById('placeholder-view').style.display = 'block'; return; }
+            const view = document.getElementById(id + '-view');
+            if(view) view.style.display = 'block';
+        };
+
+        function refreshAllUI() {
+            renderStatusWidget();
+            updateScoreBoard();
+            renderRequests();
+            if(localData.phones) {
+                document.getElementById('set-husband-phone').value = localData.phones.husband || '';
+                document.getElementById('set-wife-phone').value = localData.phones.wife || '';
+            }
+            document.getElementById('notes-area').value = localData.notes || '';
+        }
+
+        // --- Logic: Status ---
+        const statusOpts = {
+            husband: ['في الشغل 🏢', 'في الطريق 🚗', 'أنا تمام 👍', 'مشغول 🚫', 'نايم 😴'],
+            wife: ['في المطبخ 🍳', 'مع الأولاد 👩‍👧‍👦', 'أنا تمام 👍', 'مشغولة 🚫', 'بذاكر للعيال 📚']
+        };
+
+        function renderStatusWidget() {
+            const partnerRole = currentUser === 'husband' ? 'wife' : 'husband';
+            document.getElementById('partner-status-text').innerText = localData.status[partnerRole];
+
+            const container = document.getElementById('my-status-options');
+            container.innerHTML = '';
+            statusOpts[currentUser].forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'status-btn';
+                if(localData.status[currentUser] === opt) btn.classList.add('active');
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    localData.status[currentUser] = opt;
+                    update(dbRef, localData); // Send to Cloud
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // --- Logic: Gamification ---
+        function updateScoreBoard() {
+            document.getElementById('score-husband').innerText = localData.scores.husband;
+            document.getElementById('score-wife').innerText = localData.scores.wife;
+        }
+
+        window.giftPoints = function(amount) {
+            const partner = currentUser === 'husband' ? 'wife' : 'husband';
+            if(localData.scores[currentUser] >= amount) {
+                localData.scores[currentUser] -= amount;
+                localData.scores[partner] += amount;
+                update(dbRef, localData);
+                alert('تم إرسال النقاط! وصلت عند الطرف الآخر فوراً');
+            } else {
+                alert('رصيدك لا يكفي!');
+            }
+        };
+
+        window.redeemReward = function(name, cost) {
+            if(localData.scores[currentUser] >= cost) {
+                if(confirm(`تأكيد شراء "${name}"؟`)) {
+                    localData.scores[currentUser] -= cost;
+                    update(dbRef, localData);
+                    alert('تم الشراء! ظهر الآن الخصم في حسابك.');
+                }
+            } else { alert('رصيدك لا يكفي'); }
+        };
+
+        // --- Logic: Groceries ---
+        const categories = {
+            'اللحوم': ['فراخ', 'بط', 'وز', 'حمام', 'كبد وقوانص', 'كبدة', 'لحمة مفرومة'],
+            'المطبخ': ['زيت', 'سكر', 'ملح', 'سمنة', 'شاي', 'أرز', 'مكرونة'],
+            'منظفات': ['مسحوق', 'كلور', 'صابون', 'ديتول'],
+            'أخرى': []
+        };
+
+        window.renderGroceryLists = function() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+            for (const [catName, items] of Object.entries(categories)) {
+                let html = `<div class="category-header" onclick="toggleCat('${catName}')"><strong>${catName}</strong> <i class="fa-solid fa-chevron-down"></i></div>
+                            <div id="cat-${catName}" style="display:none; padding-right:10px;">`;
+                items.forEach((item, idx) => {
+                    html += `<div class="item-row"><input type="checkbox" id="chk-${catName}-${idx}" style="width:20px;"><span style="flex:1;">${item}</span><input type="text" id="qty-${catName}-${idx}" class="glass-input" style="width:80px" placeholder="الكمية"></div>`;
+                });
+                html += `<div id="dynamic-container-${catName}"></div>
+                         <button class="glass-btn add-more-btn" onclick="addDynamicItem('${catName}')"><i class="fa-solid fa-plus"></i> إضافة طلب آخر</button></div>`;
+                container.innerHTML += html;
+            }
+        };
+
+        window.toggleCat = function(name) {
+            const el = document.getElementById(`cat-${name}`);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        };
+
+        window.addDynamicItem = function(catName) {
+            const container = document.getElementById(`dynamic-container-${catName}`);
+            const uid = Date.now();
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `<input type="checkbox" checked id="dyn-chk-${uid}" style="width:20px;">
+                <input type="text" id="dyn-name-${uid}" class="glass-input" placeholder="اسم الطلب" style="flex:2">
+                <input type="text" id="dyn-qty-${uid}" class="glass-input" style="width:70px" placeholder="الكمية">
+                <span class="dyn-marker" data-uid="${uid}"></span>`;
+            container.appendChild(div);
+        };
+
+        window.submitRequests = function() {
+            let addedCount = 0;
+            // Scan Static
+            for (const [catName, items] of Object.entries(categories)) {
+                items.forEach((item, idx) => {
+                    const chk = document.getElementById(`chk-${catName}-${idx}`);
+                    if(chk && chk.checked) {
+                        let qty = document.getElementById(`qty-${catName}-${idx}`).value || '1';
+                        localData.requests.push({ name: item, qty, status: 'pending' });
+                        chk.checked = false; addedCount++;
+                    }
+                });
+            }
+            // Scan Dynamic
+            document.querySelectorAll('.dyn-marker').forEach(marker => {
+                const uid = marker.getAttribute('data-uid');
+                const nameInp = document.getElementById(`dyn-name-${uid}`);
+                const qtyInp = document.getElementById(`dyn-qty-${uid}`);
+                if(nameInp.value) {
+                    localData.requests.push({ name: nameInp.value, qty: qtyInp.value || '1', status: 'pending' });
+                    marker.parentElement.remove(); addedCount++;
+                }
+            });
+
+            if(addedCount > 0) {
+                update(dbRef, localData);
+                alert('تم الإرسال أونلاين!');
+            } else { alert('لم تختر شيئاً'); }
+        };
+
+        function renderRequests() {
+            const list = document.getElementById('requests-list');
+            list.innerHTML = '';
+            const reqs = localData.requests || [];
+            if(reqs.length === 0) { list.innerHTML = '<p>لا توجد طلبات</p>'; document.getElementById('badge-count').innerText = 0; return; }
+
+            reqs.forEach((req, i) => {
+                let actions = '';
+                if(currentUser === 'husband' && req.status === 'pending') {
+                    actions = `<button onclick="setStatus(${i}, 'approved')" style="background:none; border:none; color:#2ecc71; cursor:pointer;"><i class="fa-solid fa-check fa-xl"></i></button>
+                               <button onclick="setStatus(${i}, 'rejected')" style="background:none; border:none; color:#e74c3c; cursor:pointer;"><i class="fa-solid fa-xmark fa-xl"></i></button>`;
+                }
+                let stClass = req.status === 'approved' ? 'approved' : (req.status === 'rejected' ? 'rejected' : '');
+                list.innerHTML += `<div class="item-row glass"><div style="flex:1" class="${stClass}"><strong>${req.name}</strong> (${req.qty})</div><div>${actions || (req.status === 'pending'?'انتظار':'')}</div></div>`;
+            });
+            document.getElementById('badge-count').innerText = reqs.filter(r=>r.status==='pending').length;
+        }
+
+        window.setStatus = function(index, status) {
+            localData.requests[index].status = status;
+            if(status === 'approved') localData.scores.wife += 5;
+            update(dbRef, localData);
+        };
+
+        // --- Settings & Utils ---
+        window.saveSettings = function() {
+            localData.phones.husband = document.getElementById('set-husband-phone').value;
+            localData.phones.wife = document.getElementById('set-wife-phone').value;
+            update(dbRef, localData);
+            alert('تم الحفظ في السحابة');
+        };
+
+        window.saveNotes = function() {
+            localData.notes = document.getElementById('notes-area').value;
+            update(dbRef, localData);
+            alert('تم تحديث الملاحظات عند الطرفين');
+        };
+
+        window.openWhatsApp = function() { 
+            const p = currentUser === 'husband' ? localData.phones.wife : localData.phones.husband;
+            if(p) window.open(`https://wa.me/${p}`, '_blank'); 
+        };
+        
+        window.makeCall = function() {
+             const p = currentUser === 'husband' ? localData.phones.wife : localData.phones.husband;
+             if(p) window.location.href = `tel:${p}`;
+        };
+
+        // Clock
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleString('ar-EG', { weekday: 'long', hour: '2-digit', minute:'2-digit' });
+        }, 1000);
+
+        // Calc
+        window.toggleCalculator = function() { const m = document.getElementById('calc-modal'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
+        window.calcInput = function(v) { document.getElementById('calc-display').value += v; }
+        window.calcClear = function() { document.getElementById('calc-display').value = ''; }
+        window.calcResult = function() { try { document.getElementById('calc-display').value = eval(document.getElementById('calc-display').value); } catch(e){ document.getElementById('calc-display').value = 'Error'; } }
+        window.calcExp = function() { let t = 0; document.querySelectorAll('.exp-in').forEach(i => t+=Number(i.value)); document.getElementById('total-exp').innerText = t + " EGP"; }
+
+    </script>
+</body>
+</html>
